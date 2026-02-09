@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Congrats Card</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&family=Poppins:wght@700&display=swap');
+        body { font-family: 'Kanit', sans-serif; transition: background-color 0.5s; }
+        h1 { font-family: 'Poppins', sans-serif; }
+
+        /* การ์ดสัดส่วน 9:16 สำหรับ IG Story */
+        .story-card {
+            width: 100%;
+            max-width: 360px;
+            aspect-ratio: 9 / 16;
+            background: #F3F5FA;
+            border-radius: 40px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .ui-element { transition: opacity 0.3s, transform 0.3s; }
+        .ui-hidden { opacity: 0; pointer-events: none; transform: translateY(10px); }
+    </style>
+</head>
+<body id="body-bg" class="bg-[#001F3F] min-h-screen flex items-center justify-center p-4">
+
+    <div id="setup-section" class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-sm text-center">
+        <h2 class="text-2xl font-bold mb-6 text-slate-800">ชีวิตมัธยมใกล้สิ้นสุดแล้วนะ ✨</h2>
+        
+        <div class="text-left mb-4">
+            <label class="text-sm text-slate-400 ml-1">ชื่อของคนเก่งเพื่อสร้างความทรงจำดีๆ</label>
+            <input type="text" id="userName" class="w-full border-2 border-slate-100 p-3 rounded-xl focus:border-blue-500 outline-none transition" placeholder="พิมพ์ชื่อตรงนี้...">
+        </div>
+
+        <div class="text-left mb-6">
+            <label class="text-sm text-slate-400 ml-1">รูปถ่ายหรือรูปในเครื่อง</label>
+            <input type="file" id="imageInput" accept="image/*" class="w-full text-sm file:bg-blue-50 file:text-blue-700 file:border-0 file:py-2 file:px-4 file:rounded-full cursor-pointer">
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <button onclick="generateCard()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg active:scale-95 transition">
+                ดูการ์ดเพื่อแคปหน้าจอ 🚀
+            </button>
+            <button onclick="resetForm()" class="text-slate-400 text-sm hover:text-slate-600 mt-2">ล้างข้อมูลใหม่</button>
+        </div>
+    </div>
+
+    <div id="result-section" class="hidden flex flex-col items-center w-full">
+        
+        <p id="hint-text" class="ui-element text-white/60 mb-4 animate-pulse text-sm text-center font-light">
+            ✨ จัดตำแหน่งให้สวยแล้วแคปได้เลย! <br> 
+            <span class="text-[10px] uppercase tracking-widest">(จิ้มที่การ์ดเพื่อซ่อนปุ่ม)</span>
+        </p>
+
+        <div id="capture-area" onclick="toggleUI()" class="story-card flex flex-col items-center pt-16 pb-8 px-8 cursor-pointer">
+            <h1 class="text-4xl font-black text-[#5A4EE3] tracking-tight mb-2 uppercase">CONGRATS!</h1>
+            <h2 id="display-name" class="text-3xl font-bold text-[#1A202C] mb-8 break-words text-center"></h2>
+
+            <div class="w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-lg mb-auto bg-gray-200 relative">
+                <img id="display-img" class="w-full h-full object-cover absolute inset-0">
+            </div>
+
+            <p class="text-slate-700 font-medium italic mt-8 text-center text-sm">
+                "See you again Somewhere and Good luck"
+            </p>
+        </div>
+
+        <div id="controls" class="ui-element mt-8 flex flex-col items-center gap-4">
+            <button onclick="goBack()" class="bg-white/10 hover:bg-white/20 text-white px-8 py-2 rounded-full text-sm border border-white/30 backdrop-blur-sm transition">
+                ← ย้อนกลับไปแก้ไข
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function generateCard() {
+            const name = document.getElementById('userName').value;
+            const imageFile = document.getElementById('imageInput').files[0];
+
+            if (!name || !imageFile) { 
+                alert("กรุณาใส่ชื่อและเลือกรูปภาพก่อนครับ 😊"); 
+                return; 
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('display-img').src = e.target.result;
+                document.getElementById('display-name').innerText = name;
+                
+                document.getElementById('setup-section').classList.add('hidden');
+                document.getElementById('result-section').classList.remove('hidden');
+                document.getElementById('body-bg').style.backgroundColor = "#000a14"; // พื้นหลังเข้มขึ้นเพื่อความสวย
+            };
+            reader.readAsDataURL(imageFile);
+        }
+
+        // ฟังก์ชันย้อนกลับไปหน้าแก้ไข
+        function goBack() {
+            document.getElementById('setup-section').classList.remove('hidden');
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('body-bg').style.backgroundColor = "#001F3F"; // กลับเป็นสี Navy ปกติ
+        }
+
+        // ฟังก์ชันล้างค่าในฟอร์ม
+        function resetForm() {
+            document.getElementById('userName').value = "";
+            document.getElementById('imageInput').value = "";
+        }
+
+        // ฟังก์ชันซ่อน/แสดง UI
+        function toggleUI() {
+            const hint = document.getElementById('hint-text');
+            const controls = document.getElementById('controls');
+            
+            hint.classList.toggle('ui-hidden');
+            controls.classList.toggle('ui-hidden');
+        }
+    </script>
+</body>
+</html>
